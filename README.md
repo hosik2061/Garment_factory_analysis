@@ -8,6 +8,9 @@ UCI에 공개된 의류공장 작업 기록 1,197건을 바탕으로 생산성 �
 
 - [분석 노트북 — 코드·실행 결과·해석](Garment_Employees_EDA.ipynb)
 - [Google Colab에서 분석 노트북 열기](https://colab.research.google.com/github/hosik2061/Garment_factory_analysis/blob/main/Garment_Employees_EDA.ipynb)
+- [대시보드 데모 — 생산관리자 작업 전 가이드라인](https://hosik2061.github.io/Garment_factory_analysis/)
+
+대시보드에서 날짜별 점검 순위와 현장 확인 항목을 살펴보고, 경고 마진을 바꿔 두 모델의 탐지율을 비교할 수 있습니다.
 
 전처리부터 결과 해석과 현장 점검 제안까지 분석 노트북 한 곳에 정리했습니다.
 
@@ -70,7 +73,9 @@ UCI에 공개된 의류공장 작업 기록 1,197건을 바탕으로 생산성 �
 Garment_factory_analysis/
 ├── .gitignore
 ├── README.md
-└── Garment Employees_EDA.ipynb
+├── Garment_Employees_EDA.ipynb
+└── docs/
+    └── index.html
 ```
 
 ## 데이터 출처
