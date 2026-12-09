@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생산관리자 작업 전 가이드라인</title>
+<style>
+:root{--navy:#10253b;--ink:#142d42;--muted:#52677a;--line:#dbe4ea;--teal:#086655;--teal-bg:#e5f5ee;--bg:#f1f5f7;--white:#fff;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.55 system-ui,"Malgun Gothic",sans-serif}
+.wrap{max-width:1192px;margin:auto;padding:0 26px}
+.top{background:var(--navy);color:white;padding:28px 0 30px;border-bottom:4px solid #50c4a8}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:17px}
+.brand{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;color:#cae4eb}
+.mark{display:inline-block;width:17px;height:14px;border-bottom:3px solid #63dcc0;background:linear-gradient(to right,#63dcc0 30%,transparent 30% 39%,#63dcc0 39% 67%,transparent 67% 76%,#63dcc0 76%);clip-path:polygon(0 65%,35% 65%,35% 36%,70% 36%,70% 0,100% 0,100% 100%,0 100%)}
+.top a{font-size:13px;color:#e0eef2}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4.1vw,43px);line-height:1.25;letter-spacing:-.045em}
+.sub{margin-top:8px;color:#cbdae5}
+main{padding-top:20px!important;padding-bottom:28px!important}
+.controls,.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius)}
+.controls{padding:15px 20px;margin-bottom:16px;display:flex;gap:13px 24px;align-items:end;flex-wrap:wrap}
+.switch{display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:9px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #078a73;outline-offset:3px}
+.switch button{border:0;background:transparent;padding:7px 12px;border-radius:6px;font-weight:700}
+.switch button[aria-pressed=true]{background:#fff;color:var(--teal);box-shadow:0 1px 3px #182d4230}
+.month-switch{display:flex;gap:4px}
+.month-switch button{padding:5px 9px;border:1px solid #aabac5;background:white;border-radius:7px;white-space:nowrap}
+.month-switch button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-bg);color:var(--teal);font-weight:800}
+.period-note{margin:-4px 0 13px;padding-left:2px;color:var(--muted);font-size:13px}
+.control{display:grid;gap:3px;font-weight:700;font-size:13px}
+.control input,.control select{height:38px;padding:4px 8px;border:1px solid #9dabb7;border-radius:7px;background:white;font-size:15px;min-width:0}
+.control input[type=number]{width:111px}
+[hidden]{display:none!important}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:12px 17px}
+.kpi span{display:block;color:var(--muted);font-size:13px}
+.kpi strong{font-size:25px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(270px,1fr);gap:16px;align-items:start}
+.card-head{padding:16px 18px 12px}
+h2{font-size:21px;letter-spacing:-.025em}
+h3{font-size:16px}
+.context{font-size:13px;color:var(--muted);margin-top:3px}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 13px;white-space:nowrap}
+thead{background:#edf2f5;color:#365068;font-size:13px}
+tbody tr{border-bottom:1px solid #e8eef2}
+tbody tr:last-child{border-bottom:0}
+tbody tr.priority{background:#f1faf6}
+tbody tr.active{box-shadow:inset 3px 0 var(--teal);background:#e0f2ec}
+tr.priority td:first-child{color:var(--teal);font-weight:800}
+.score{display:flex;align-items:center;gap:7px;font-weight:750}
+.track{height:6px;width:50px;background:#e0e8ec;border-radius:9px;overflow:hidden}
+.fill{height:100%;background:#087963;border-radius:9px}
+.row-button,.remove{border:1px solid #adc4ca;background:#fff;border-radius:7px;padding:3px 8px;font-size:13px}
+.row-button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);font-weight:800}
+.remove{margin-left:4px}
+.side{padding:16px 18px}
+.side-title{margin:10px 0 3px}
+.guide-scope{margin-top:12px}
+.guide-label{display:inline-block;background:#edf2f5;color:#365068;padding:3px 8px;border-radius:6px;font-size:13px;font-weight:750}
+.guide-label[data-source=analysis]{background:var(--teal-bg);color:var(--teal)}
+.guide-scope .context{margin-top:5px}
+.model-note strong{color:var(--ink)}
+.checks{margin:7px 0 16px;padding-left:20px}
+.checks li+li{margin-top:5px}
+.evidence{background:#f0f5f7;border-radius:9px;padding:10px 11px;color:#374f62;font-size:13px}
+.model-note{border-top:1px solid var(--line);margin-top:15px;padding-top:10px}
+.manual{padding:13px 18px;margin-bottom:16px}
+.manual form{display:flex;align-items:end;gap:9px 13px;flex-wrap:wrap}
+.primary{background:var(--teal);border:0;color:white;font-weight:750;border-radius:7px;padding:8px 13px}
+.notice{margin-top:6px;color:var(--muted);min-height:1.5em;font-size:13px}
+.notice.error{color:#9b281a}
+.validation{padding:14px 18px;margin-top:16px}
+.period-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 18px}
+.period-row a{font-size:13px;font-weight:750;color:var(--teal);margin-bottom:13px}
+.validation{scroll-margin:16px}
+.margin-controls{display:flex;gap:6px;margin:12px 0}
+.margin-controls button{border:1px solid #9eafba;background:white;border-radius:7px;padding:5px 10px}
+.margin-controls button[aria-pressed=true]{background:var(--teal-bg);border-color:var(--teal);color:var(--teal);font-weight:800}
+.recall-chart{max-width:620px;margin:9px 0 16px}
+.recall-line{display:grid;grid-template-columns:8rem 1fr 4rem;align-items:center;gap:9px;margin-top:5px;font-size:14px}
+.recall-line output{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.recall-metrics{margin:2px 0 8px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.margin-change{margin-top:10px;padding:8px 10px;background:#edf5f1;border-radius:7px;color:#294838;font-size:13px}
+.recall-track{height:12px;border-radius:5px;background:#eaf0f3;overflow:hidden}
+.recall-fill{height:100%;background:#346986}
+.recall-fill.logistic{background:#087963}
+tr.chosen-margin{background:#e9f6ef}
+.validation table{margin-top:9px}
+.validation td,.validation th{padding:6px 10px}
+footer{font-size:13px;color:var(--muted);padding:0 26px 24px!important}
+footer a{color:var(--teal)}
+@media(max-width:770px){.wrap{padding-left:14px;padding-right:14px}.grid{grid-template-columns:1fr}.controls{padding:12px}.kpi{padding:10px}.kpi strong{font-size:20px}.table-scroll th,.table-scroll td{padding:8px}.track{display:none}}
+@media(max-width:380px){.top{padding-top:19px}.mast{align-items:start}.switch button{padding:6px 8px}.kpi span{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="mast"><span class="brand"><i class="mark" aria-hidden="true"></i>의류공장 생산성 분석</span><a href="https://colab.research.google.com/github/hosik2061/Garment_factory_analysis/blob/main/Garment_Employees_EDA.ipynb">분석 노트북 ↗</a></div>
+<h1>생산관리자 작업 전 가이드라인</h1>
+<p class="sub">당일 작업을 목표 미달 가능성이 높은 순서로 살펴보고, 작업별 점검 항목을 확인합니다.</p>
+</div></header>
+<main class="wrap">
+<section class="controls" aria-label="작업 목록 설정">
+<div class="switch" role="group" aria-label="작업 데이터 선택">
+<button type="button" id="sample-mode" aria-pressed="true">2015년 기록 보기</button>
+<button type="button" id="live-mode" aria-pressed="false">새 작업 입력</button>
+</div>
+<div id="month-control" class="control"><span id="month-caption">기록 월</span><div class="month-switch" role="group" aria-labelledby="month-caption">
+<button type="button" data-month="02" aria-pressed="false">2월</button><button type="button" data-month="03" aria-pressed="true">3월 1~11일</button>
+</div></div>
+<label class="control" id="sample-label">기록일<select id="sample-date"></select></label>
+<label class="control" id="live-label" hidden>작업 예정일<input type="date" id="live-date"></label>
+<label class="control" id="budget-label">점검 가능 건수<input type="number" id="budget" min="0" step="1" value="5" inputmode="numeric"></label>
+</section>
+<div class="period-row"><p id="period-note" class="period-note"></p><a id="validation-jump" href="#validation">경고 수준별 탐지율 보기</a></div>
+<section id="manual" class="manual card" aria-labelledby="manual-heading" hidden>
+<h2 id="manual-heading" style="font-size:17px;margin-bottom:7px">작업 계획 추가</h2>
+<form id="work-form">
+<label class="control">부서<select id="department"><option>마감</option><option>봉제</option></select></label>
+<label class="control">팀<select id="team"></select></label>
+<label class="control">목표 생산성(%)<input id="goal" type="number" min="0" max="100" step="any" placeholder="예: 80" required></label>
+<button class="primary" type="submit">작업 추가</button>
+</form>
+<p id="notice" class="notice" role="status">작업 예정일을 기준으로 요일을 계산합니다. 입력한 작업은 이 탭을 닫으면 초기화됩니다.</p>
+</section>
+<div class="kpis" aria-label="당일 작업 요약" aria-live="polite">
+<div class="kpi card"><span>당일 작업</span><strong id="total">–</strong></div>
+<div class="kpi card"><span id="assigned-label">우선 점검</span><strong id="assigned">–</strong></div>
+<div class="kpi card"><span id="remaining-label">우선순위 밖</span><strong id="remaining">–</strong></div>
+</div>
+<div class="grid">
+<section class="card" aria-labelledby="queue-title">
+<div class="card-head"><h2 id="queue-title">작업 전 점검 순서</h2><p id="queue-note" class="context">예측 미달 확률이 높은 작업부터 정렬합니다.</p></div>
+<div class="table-scroll" tabindex="0" aria-label="작업 목록 스크롤 영역"><table>
+<thead><tr><th id="rank-head" scope="col">순위</th><th scope="col">부서 · 팀</th><th scope="col">목표</th><th id="score-head" scope="col">예측 미달 확률</th><th scope="col">점검 항목</th></tr></thead>
+<tbody id="queue"></tbody></table></div>
+</section>
+<aside class="card side" aria-labelledby="guide-title">
+<h2 id="guide-title">현장에서 확인할 항목</h2>
+<h3 id="selection" class="side-title">작업 선택</h3>
+<p id="selection-summary" class="context"></p>
+<div id="guide-scope" class="guide-scope" hidden>
+<span id="guide-label" class="guide-label"></span>
+<p id="guide-context" class="context"></p>
+</div>
+<ul id="checks" class="checks"></ul>
+<p id="evidence" class="evidence" hidden></p>
+<p class="context model-note"><strong>점검 순위</strong>는 요일·부서·팀·목표 생산성으로 계산한 미달 확률을 따릅니다. <strong>점검 항목</strong>은 작업 계획과 일지에서 확인할 내용입니다.</p>
+</aside>
+</div>
+<section id="validation" class="validation card" aria-labelledby="validation-title">
+<h2 id="validation-title">경고 수준별 미달 탐지율</h2>
+<p id="validation-note" class="context"></p>
+<p class="context">선형회귀의 경고 기준은 ‘예측 생산성 &lt; 목표 생산성 + 마진’입니다. 로지스틱 회귀는 각 마진에서 나온 점검 건수만큼 미달 확률 상위 작업을 고릅니다.</p>
+<div class="margin-controls" role="group" aria-label="비교할 경고 마진">
+<button type="button" data-margin="0" aria-pressed="true">0%p</button><button type="button" data-margin="1" aria-pressed="false">+1%p</button><button type="button" data-margin="2" aria-pressed="false">+2%p</button><button type="button" data-margin="3" aria-pressed="false">+3%p</button>
+</div>
+<div class="recall-chart" aria-live="polite">
+<p id="comparison-scope" class="context"></p>
+<div class="recall-line"><span>선형회귀</span><div class="recall-track" aria-hidden="true"><div id="linear-bar" class="recall-fill"></div></div><output id="linear-recall"></output></div>
+<p id="linear-detail" class="recall-metrics"></p>
+<div class="recall-line"><span>로지스틱 회귀</span><div class="recall-track" aria-hidden="true"><div id="logistic-bar" class="recall-fill logistic"></div></div><output id="logistic-recall"></output></div>
+<p id="logistic-detail" class="recall-metrics"></p>
+<p id="margin-change" class="margin-change" hidden></p>
+</div>
+<div class="table-scroll" tabindex="0"><table aria-label="경고 마진에 따른 동일 점검 건수 탐지율 비교">
+<thead><tr><th scope="col">비교 마진</th><th scope="col">점검 건수</th><th scope="col">선형회귀 탐지율</th><th scope="col">로지스틱 회귀 탐지율</th><th scope="col">로지스틱 포착</th><th scope="col">로지스틱 놓침</th><th scope="col">로지스틱 오경보</th></tr></thead>
+<tbody id="validation-results"></tbody>
+</table></div>
+</section>
+</main>
+<footer class="wrap">새 작업의 점검 순위는 2015년 1~2월 기록으로 학습한 로지스틱 회귀 모델로 계산합니다. <a href="https://doi.org/10.24432/C51S6D">UCI Productivity Prediction of Garment Employees</a> · CC BY 4.0 · 날짜별 예측 순위로 가공</footer>
+<script type="application/json" id="guide-data">{"model":{"intercept":-1.2545349828730183,"day":{"Saturday":-0.14645016663092167,"Sunday":0.3538757346633657,"Thursday":0.5239060569151172,"Tuesday":-0.05838999014208207,"Wednesday":-0.01620940133766206},"department":{"봉제":-1.1020838261341084},"team":{"2":0.22238982014739037,"3":-0.4384376238311642,"4":0.08791939066723331,"5":0.6418800410871289,"6":0.7806755388106114,"7":1.175754846632085,"8":1.307582509806668,"9":0.8574202231610887,"10":0.42198516618222776,"11":0.7135340567124416,"12":-0.054725860953173604},"goal":0.26348520629805894},"months":{"02":{"samples":{"2015-02-01":[{"department":"마감","team":8,"goal":0.65,"probability":0.6799915594714814},{"department":"봉제","team":2,"goal":0.8,"probability":0.1049652559890413},{"department":"봉제","team":1,"goal":0.8,"probability":0.10071298184377919},{"department":"마감","team":1,"goal":0.75,"probability":0.2955604048205571},{"department":"봉제","team":3,"goal":0.8,"probability":0.07897367842173476},{"department":"마감","team":2,"goal":0.8,"probability":0.30507114499564425},{"department":"마감","team":7,"goal":0.7,"probability":0.5977895345834342},{"department":"마감","team":10,"goal":0.8,"probability":0.28844071252161196},{"department":"봉제","team":10,"goal":0.8,"probability":0.09770948981599585},{"department":"봉제","team":4,"goal":0.8,"probability":0.07656265534530171},{"department":"마감","team":4,"goal":0.8,"probability":0.23685049323102703},{"department":"봉제","team":9,"goal":0.75,"probability":0.07672465822805621},{"department":"봉제","team":12,"goal":0.75,"probability":0.11238279229147126},{"department":"마감","team":12,"goal":0.75,"probability":0.3215492718963698},{"department":"봉제","team":11,"goal":0.7,"probability":0.26164711892249737},{"department":"봉제","team":6,"goal":0.65,"probability":0.12487740354186026},{"department":"봉제","team":8,"goal":0.6,"probability":0.3622975053368336},{"department":"봉제","team":7,"goal":0.7,"probability":0.2842034893591867},{"department":"마감","team":6,"goal":0.6,"probability":0.3483651115348185}],"2015-02-02":[{"department":"봉제","team":1,"goal":0.8,"probability":0.06760851412308062},{"department":"마감","team":9,"goal":0.75,"probability":0.16764268252616313},{"department":"봉제","team":2,"goal":0.8,"probability":0.07057274959449254},{"department":"봉제","team":3,"goal":0.8,"probability":0.05259700788401544},{"department":"봉제","team":10,"goal":0.8,"probability":0.06552034398093065},{"department":"마감","team":10,"goal":0.8,"probability":0.20789505317029744},{"department":"마감","team":4,"goal":0.8,"probability":0.16732349842052052},{"department":"봉제","team":12,"goal":0.8,"probability":0.07570755473760402},{"department":"봉제","team":4,"goal":0.8,"probability":0.0509467067208826},{"department":"봉제","team":9,"goal":0.75,"probability":0.05105750436598625},{"department":"마감","team":12,"goal":0.75,"probability":0.23480912153923753},{"department":"봉제","team":11,"goal":0.7,"probability":0.186621135667911},{"department":"봉제","team":6,"goal":0.7,"probability":0.0845128817398905},{"department":"마감","team":8,"goal":0.65,"probability":0.5790906896756138},{"department":"마감","team":1,"goal":0.75,"probability":0.21362348299910786},{"department":"봉제","team":5,"goal":0.5,"probability":0.10873493364393146},{"department":"봉제","team":7,"goal":0.7,"probability":0.20450099722993823},{"department":"마감","team":6,"goal":0.6,"probability":0.2571327964806877},{"department":"봉제","team":8,"goal":0.65,"probability":0.26875920615265236}],"2015-02-03":[{"department":"마감","team":2,"goal":0.8,"probability":0.22193365929680914},{"department":"봉제","team":1,"goal":0.8,"probability":0.06783090179377056},{"department":"봉제","team":10,"goal":0.8,"probability":0.06573634720568344},{"department":"마감","team":1,"goal":0.8,"probability":0.21407622125213555},{"department":"마감","team":8,"goal":0.7,"probability":0.5797469486088277},{"department":"봉제","team":3,"goal":0.8,"probability":0.052772812310893744},{"department":"봉제","team":2,"goal":0.8,"probability":0.07080414722852016},{"department":"마감","team":9,"goal":0.75,"probability":0.16813478118439765},{"department":"봉제","team":4,"goal":0.8,"probability":0.05111729267178169},{"department":"봉제","team":12,"goal":0.8,"probability":0.07595441275096763},{"department":"마감","team":12,"goal":0.8,"probability":0.2352933246945099},{"department":"봉제","team":9,"goal":0.75,"probability":0.051228441277754576},{"department":"봉제","team":11,"goal":0.7,"probability":0.1871564174000902},{"department":"봉제","team":6,"goal":0.7,"probability":0.08478581738962662},{"department":"봉제","team":8,"goal":0.7,"probability":0.2692887804460645},{"department":"봉제","team":7,"goal":0.7,"probability":0.2050746332302753},{"department":"마감","team":4,"goal":0.8,"probability":0.16781484904400343},{"department":"마감","team":6,"goal":0.7,"probability":0.257488909050769},{"department":"봉제","team":5,"goal":0.6,"probability":0.1089156572118565}],"2015-02-04":[{"department":"봉제","team":2,"goal":0.8,"probability":0.08848273248957358},{"department":"봉제","team":3,"goal":0.8,"probability":0.0662703729898125},{"department":"봉제","team":10,"goal":0.8,"probability":0.08226161011302136},{"department":"마감","team":2,"goal":0.8,"probability":0.26652324523561705},{"department":"마감","team":1,"goal":0.8,"probability":0.2576098190093},{"department":"마감","team":8,"goal":0.7,"probability":0.6373390788305352},{"department":"봉제","team":1,"goal":0.8,"probability":0.08483489619566482},{"department":"봉제","team":12,"goal":0.8,"probability":0.09478775255454575},{"department":"봉제","team":9,"goal":0.8,"probability":0.06430790832620877},{"department":"마감","team":7,"goal":0.7,"probability":0.5516138039737412},{"department":"마감","team":9,"goal":0.75,"probability":0.2047599566533716},{"department":"봉제","team":6,"goal":0.7,"probability":0.10555880281258576},{"department":"봉제","team":7,"goal":0.7,"probability":0.24735382836930045},{"department":"봉제","team":11,"goal":0.7,"probability":0.22679544896369974},{"department":"봉제","team":8,"goal":0.7,"probability":0.3194859539715332},{"department":"마감","team":12,"goal":0.8,"probability":0.28159561680400086},{"department":"봉제","team":5,"goal":0.65,"probability":0.13463360382448475},{"department":"마감","team":6,"goal":0.7,"probability":0.30640885597933437},{"department":"봉제","team":4,"goal":0.35,"probability":0.06467024645058826}],"2015-02-05":[{"department":"봉제","team":2,"goal":0.8,"probability":0.11677475575890828},{"department":"봉제","team":1,"goal":0.8,"probability":0.11210398625181357},{"department":"봉제","team":10,"goal":0.8,"probability":0.1088018882930506},{"department":"마감","team":2,"goal":0.8,"probability":0.33106666043132543},{"department":"봉제","team":3,"goal":0.8,"probability":0.08814689625993914},{"department":"마감","team":6,"goal":0.7,"probability":0.37566423848418623},{"department":"마감","team":12,"goal":0.8,"probability":0.3480570206525803},{"department":"마감","team":7,"goal":0.7,"probability":0.6262501199862157},{"department":"마감","team":1,"goal":0.8,"probability":0.3209391783121778},{"department":"봉제","team":12,"goal":0.8,"probability":0.12481971814141722},{"department":"봉제","team":9,"goal":0.8,"probability":0.08559598929895482},{"department":"마감","team":10,"goal":0.8,"probability":0.3136587407287723},{"department":"봉제","team":11,"goal":0.75,"probability":0.28529322103025767},{"department":"봉제","team":6,"goal":0.7,"probability":0.13848132939975444},{"department":"봉제","team":5,"goal":0.7,"probability":0.17473187349192185},{"department":"봉제","team":7,"goal":0.07,"probability":0.3114489937870172},{"department":"봉제","team":4,"goal":0.5,"probability":0.08587169532502573},{"department":"봉제","team":8,"goal":0.7,"probability":0.3900349340122435}],"2015-02-07":[{"department":"마감","team":2,"goal":0.8,"probability":0.21319451511095577},{"department":"봉제","team":2,"goal":0.8,"probability":0.06749979767564455},{"department":"봉제","team":3,"goal":0.8,"probability":0.05026444410094926},{"department":"봉제","team":1,"goal":0.8,"probability":0.06465565513433044},{"department":"봉제","team":10,"goal":0.8,"probability":0.06265255917918383},{"department":"마감","team":12,"goal":0.8,"probability":0.22618103904436457},{"department":"마감","team":1,"goal":0.8,"probability":0.20556473708937217},{"department":"마감","team":6,"goal":0.75,"probability":0.2476410020821788},{"department":"봉제","team":12,"goal":0.8,"probability":0.07242844134458985},{"department":"봉제","team":9,"goal":0.8,"probability":0.04875121574696142},{"department":"마감","team":9,"goal":0.8,"probability":0.16096346741736925},{"department":"봉제","team":6,"goal":0.75,"probability":0.08082411246585232},{"department":"봉제","team":11,"goal":0.75,"probability":0.17934870744075831},{"department":"마감","team":7,"goal":0.7,"probability":0.478451260202115},{"department":"봉제","team":7,"goal":0.7,"probability":0.1968314109482032},{"department":"봉제","team":4,"goal":0.6,"probability":0.04883746958694043},{"department":"봉제","team":5,"goal":0.7,"probability":0.10387728489657716},{"department":"마감","team":4,"goal":0.8,"probability":0.16076643212183758},{"department":"봉제","team":8,"goal":0.7,"probability":0.2593063746949827}],"2015-02-08":[{"department":"봉제","team":2,"goal":0.8,"probability":0.1049652559890413},{"department":"마감","team":7,"goal":0.7,"probability":0.5977895345834342},{"department":"봉제","team":10,"goal":0.8,"probability":0.09770948981599585},{"department":"봉제","team":1,"goal":0.8,"probability":0.10071298184377919},{"department":"봉제","team":3,"goal":0.8,"probability":0.07897367842173476},{"department":"마감","team":1,"goal":0.8,"probability":0.29538772657190693},{"department":"마감","team":12,"goal":0.8,"probability":0.32136833679496357},{"department":"마감","team":2,"goal":0.8,"probability":0.30507114499564425},{"department":"마감","team":8,"goal":0.7,"probability":0.6798110287700649},{"department":"봉제","team":12,"goal":0.8,"probability":0.11230007292845212},{"department":"봉제","team":9,"goal":0.8,"probability":0.07666591808393217},{"department":"봉제","team":6,"goal":0.75,"probability":0.12469621373857326},{"department":"봉제","team":11,"goal":0.75,"probability":0.26148689943453746},{"department":"봉제","team":5,"goal":0.7,"probability":0.15811038450451093},{"department":"마감","team":6,"goal":0.75,"probability":0.34780041196587524},{"department":"마감","team":9,"goal":0.8,"probability":0.23711443096169052},{"department":"봉제","team":4,"goal":0.65,"probability":0.07673878180940154},{"department":"봉제","team":7,"goal":0.7,"probability":0.2842034893591867},{"department":"봉제","team":8,"goal":0.7,"probability":0.36191429656302876}],"2015-02-09":[{"department":"마감","team":2,"goal":0.8,"probability":0.22132599507516},{"department":"마감","team":1,"goal":0.8,"probability":0.21348416807601936},{"department":"봉제","team":10,"goal":0.8,"probability":0.06552034398093065},{"department":"봉제","team":1,"goal":0.8,"probability":0.06760851412308062},{"department":"봉제","team":2,"goal":0.8,"probability":0.07057274959449254},{"department":"마감","team":6,"goal":0.75,"probability":0.25665773635347},{"department":"봉제","team":12,"goal":0.8,"probability":0.07570755473760402},{"department":"봉제","team":3,"goal":0.8,"probability":0.05259700788401544},{"department":"봉제","team":9,"goal":0.8,"probability":0.05101732907380423},{"department":"봉제","team":4,"goal":0.7,"probability":0.05102698195280437},{"department":"봉제","team":11,"goal":0.75,"probability":0.18649525411331885},{"department":"마감","team":8,"goal":0.35,"probability":0.5803033407045559},{"department":"봉제","team":5,"goal":0.7,"probability":0.10841379437510215},{"department":"마감","team":9,"goal":0.8,"probability":0.16752696584883406},{"department":"봉제","team":6,"goal":0.75,"probability":0.08444872433903365},{"department":"봉제","team":7,"goal":0.35,"probability":0.20544723220556516},{"department":"봉제","team":8,"goal":0.35,"probability":0.2697384605324102},{"department":"마감","team":12,"goal":0.8,"probability":0.23466011322881639}],"2015-02-10":[{"department":"마감","team":12,"goal":0.8,"probability":0.2352933246945099},{"department":"마감","team":2,"goal":0.8,"probability":0.22193365929680914},{"department":"봉제","team":10,"goal":0.8,"probability":0.06573634720568344},{"department":"봉제","team":1,"goal":0.8,"probability":0.06783090179377056},{"department":"봉제","team":3,"goal":0.8,"probability":0.052772812310893744},{"department":"봉제","team":2,"goal":0.8,"probability":0.07080414722852016},{"department":"마감","team":1,"goal":0.8,"probability":0.21407622125213555},{"department":"봉제","team":9,"goal":0.8,"probability":0.05118813873699389},{"department":"봉제","team":12,"goal":0.8,"probability":0.07595441275096763},{"department":"마감","team":4,"goal":0.7,"probability":0.16804666372841784},{"department":"봉제","team":6,"goal":0.75,"probability":0.08472147196601665},{"department":"봉제","team":11,"goal":0.8,"probability":0.18690416369927626},{"department":"봉제","team":5,"goal":0.75,"probability":0.10867437295207323},{"department":"마감","team":8,"goal":0.35,"probability":0.581161003939214},{"department":"봉제","team":4,"goal":0.7,"probability":0.05119782219093101},{"department":"마감","team":9,"goal":0.8,"probability":0.16801879339854645},{"department":"마감","team":6,"goal":0.75,"probability":0.25733034841325697},{"department":"봉제","team":7,"goal":0.5,"probability":0.20561606580493313},{"department":"봉제","team":8,"goal":0.5,"probability":0.26994217799829584}],"2015-02-11":[{"department":"마감","team":4,"goal":0.7,"probability":0.20465736672860435},{"department":"마감","team":12,"goal":0.8,"probability":0.28159561680400086},{"department":"봉제","team":2,"goal":0.8,"probability":0.08848273248957358},{"department":"봉제","team":1,"goal":0.8,"probability":0.08483489619566482},{"department":"마감","team":8,"goal":0.35,"probability":0.6386801234355824},{"department":"마감","team":2,"goal":0.8,"probability":0.26652324523561705},{"department":"마감","team":5,"goal":0.7,"probability":0.3678487615634788},{"department":"봉제","team":10,"goal":0.8,"probability":0.08226161011302136},{"department":"봉제","team":6,"goal":0.8,"probability":0.10540226713574545},{"department":"봉제","team":12,"goal":0.8,"probability":0.09478775255454575},{"department":"봉제","team":9,"goal":0.8,"probability":0.06430790832620877},{"department":"봉제","team":5,"goal":0.75,"probability":0.1344404330068283},{"department":"봉제","team":8,"goal":0.6,"probability":0.3198467569643996},{"department":"봉제","team":4,"goal":0.7,"probability":0.06431990544762868},{"department":"마감","team":1,"goal":0.8,"probability":0.2576098190093},{"department":"봉제","team":7,"goal":0.6,"probability":0.24766281717931346},{"department":"마감","team":9,"goal":0.8,"probability":0.20462491797191618},{"department":"봉제","team":3,"goal":0.8,"probability":0.0662703729898125},{"department":"봉제","team":11,"goal":0.35,"probability":0.22781529908078998}],"2015-02-12":[{"department":"봉제","team":1,"goal":0.8,"probability":0.11210398625181357},{"department":"마감","team":4,"goal":0.7,"probability":0.25951977338369375},{"department":"봉제","team":2,"goal":0.8,"probability":0.11677475575890828},{"department":"마감","team":12,"goal":0.8,"probability":0.3480570206525803},{"department":"봉제","team":12,"goal":0.8,"probability":0.12481971814141722},{"department":"마감","team":8,"goal":0.35,"probability":0.706534068007848},{"department":"봉제","team":5,"goal":0.75,"probability":0.174612289978173},{"department":"봉제","team":6,"goal":0.8,"probability":0.1382835200984823},{"department":"마감","team":1,"goal":0.8,"probability":0.3209391783121778},{"department":"마감","team":9,"goal":0.8,"probability":0.2594814640070633},{"department":"봉제","team":4,"goal":0.7,"probability":0.08561159450136377},{"department":"마감","team":2,"goal":0.8,"probability":0.33106666043132543},{"department":"마감","team":5,"goal":0.7,"probability":0.44213863079229054},{"department":"봉제","team":7,"goal":0.65,"probability":0.3093892568320245},{"department":"봉제","team":11,"goal":0.5,"probability":0.286139662516851},{"department":"봉제","team":9,"goal":0.8,"probability":0.08559598929895482},{"department":"봉제","team":8,"goal":0.65,"probability":0.39023229865537595},{"department":"봉제","team":10,"goal":0.8,"probability":0.1088018882930506},{"department":"봉제","team":3,"goal":0.35,"probability":0.08874880559178143}],"2015-02-14":[{"department":"봉제","team":1,"goal":0.8,"probability":0.06465565513433044},{"department":"마감","team":7,"goal":0.7,"probability":0.478451260202115},{"department":"마감","team":4,"goal":0.75,"probability":0.1608783815072758},{"department":"마감","team":12,"goal":0.8,"probability":0.22618103904436457},{"department":"봉제","team":12,"goal":0.8,"probability":0.07242844134458985},{"department":"봉제","team":2,"goal":0.8,"probability":0.06749979767564455},{"department":"마감","team":1,"goal":0.8,"probability":0.20556473708937217},{"department":"봉제","team":4,"goal":0.75,"probability":0.04872200125606581},{"department":"봉제","team":5,"goal":0.75,"probability":0.10380009389740276},{"department":"마감","team":8,"goal":0.7,"probability":0.5671891068490889},{"department":"봉제","team":8,"goal":0.7,"probability":0.2593063746949827},{"department":"봉제","team":7,"goal":0.7,"probability":0.1968314109482032},{"department":"봉제","team":11,"goal":0.6,"probability":0.17971526815230937},{"department":"봉제","team":6,"goal":0.8,"probability":0.08076250833252761},{"department":"봉제","team":3,"goal":0.5,"probability":0.05050257098086977},{"department":"마감","team":6,"goal":0.8,"probability":0.24748648445299},{"department":"마감","team":9,"goal":0.8,"probability":0.16096346741736925}],"2015-02-15":[{"department":"마감","team":1,"goal":0.8,"probability":0.29538772657190693},{"department":"마감","team":2,"goal":0.8,"probability":0.30507114499564425},{"department":"봉제","team":1,"goal":0.8,"probability":0.10071298184377919},{"department":"마감","team":12,"goal":0.8,"probability":0.32136833679496357},{"department":"봉제","team":12,"goal":0.8,"probability":0.11230007292845212},{"department":"마감","team":5,"goal":0.75,"probability":0.4126026907340527},{"department":"봉제","team":5,"goal":0.8,"probability":0.15788967528599313},{"department":"마감","team":11,"goal":0.6,"probability":0.5705762318128802},{"department":"봉제","team":7,"goal":0.7,"probability":0.2842034893591867},{"department":"봉제","team":8,"goal":0.7,"probability":0.36191429656302876},{"department":"봉제","team":6,"goal":0.75,"probability":0.12469621373857326},{"department":"봉제","team":11,"goal":0.65,"probability":0.261807401778878},{"department":"마감","team":8,"goal":0.7,"probability":0.6798110287700649},{"department":"마감","team":6,"goal":0.8,"probability":0.3476122737363872},{"department":"봉제","team":4,"goal":0.75,"probability":0.0766213229367317},{"department":"봉제","team":3,"goal":0.6,"probability":0.07921535937125775},{"department":"봉제","team":2,"goal":0.8,"probability":0.1049652559890413},{"department":"마감","team":4,"goal":0.75,"probability":0.23700046171414357},{"department":"봉제","team":9,"goal":0.5,"probability":0.07701897836008983}],"2015-02-16":[{"department":"봉제","team":1,"goal":0.8,"probability":0.06760851412308062},{"department":"마감","team":9,"goal":0.8,"probability":0.16752696584883406},{"department":"마감","team":12,"goal":0.8,"probability":0.23466011322881639},{"department":"마감","team":3,"goal":0.5,"probability":0.17277027968494385},{"department":"봉제","team":3,"goal":0.65,"probability":0.05272115079226008},{"department":"봉제","team":5,"goal":0.8,"probability":0.10825353736866544},{"department":"봉제","team":12,"goal":0.8,"probability":0.07570755473760402},{"department":"마감","team":6,"goal":0.8,"probability":0.2564995107367779},{"department":"봉제","team":6,"goal":0.75,"probability":0.08444872433903365},{"department":"봉제","team":4,"goal":0.75,"probability":0.050986829387162674},{"department":"마감","team":4,"goal":0.75,"probability":0.16743910282370425},{"department":"봉제","team":7,"goal":0.7,"probability":0.20450099722993823},{"department":"마감","team":5,"goal":0.75,"probability":0.3126181187072898},{"department":"봉제","team":8,"goal":0.7,"probability":0.2685962158630642},{"department":"봉제","team":11,"goal":0.7,"probability":0.186621135667911},{"department":"봉제","team":10,"goal":0.6,"probability":0.06572379198961771},{"department":"봉제","team":9,"goal":0.6,"probability":0.051178209924204375},{"department":"마감","team":7,"goal":0.7,"probability":0.49039416545270753}],"2015-02-17":[{"department":"봉제","team":1,"goal":0.8,"probability":0.06783090179377056},{"department":"마감","team":10,"goal":0.8,"probability":0.2084757146450423},{"department":"마감","team":7,"goal":0.7,"probability":0.49127449123678213},{"department":"마감","team":12,"goal":0.8,"probability":0.2352933246945099},{"department":"봉제","team":12,"goal":0.8,"probability":0.07595441275096763},{"department":"마감","team":3,"goal":0.5,"probability":0.17327429657419427},{"department":"봉제","team":6,"goal":0.75,"probability":0.08472147196601665},{"department":"봉제","team":4,"goal":0.75,"probability":0.05115754244002136},{"department":"마감","team":6,"goal":0.8,"probability":0.2571718515983753},{"department":"봉제","team":7,"goal":0.7,"probability":0.2050746332302753},{"department":"봉제","team":11,"goal":0.7,"probability":0.1871564174000902},{"department":"봉제","team":3,"goal":0.7,"probability":0.05285580463555007},{"department":"마감","team":4,"goal":0.75,"probability":0.16793072445900498},{"department":"봉제","team":5,"goal":0.8,"probability":0.1085940492251912},{"department":"봉제","team":9,"goal":0.65,"probability":0.05130913643064305},{"department":"봉제","team":8,"goal":0.6,"probability":0.2696153543538722},{"department":"마감","team":9,"goal":0.8,"probability":0.16801879339854645},{"department":"마감","team":2,"goal":0.8,"probability":0.22193365929680914},{"department":"봉제","team":2,"goal":0.5,"probability":0.07113229261730196},{"department":"봉제","team":10,"goal":0.65,"probability":0.06588934561981082}],"2015-02-18":[{"department":"마감","team":12,"goal":0.8,"probability":0.28159561680400086},{"department":"마감","team":6,"goal":0.8,"probability":0.3060563905066386},{"department":"마감","team":2,"goal":0.8,"probability":0.26652324523561705},{"department":"봉제","team":11,"goal":0.7,"probability":0.22679544896369974},{"department":"봉제","team":4,"goal":0.8,"probability":0.0642201331024275},{"department":"봉제","team":5,"goal":0.8,"probability":0.13434393541900336},{"department":"봉제","team":12,"goal":0.8,"probability":0.09478775255454575},{"department":"봉제","team":1,"goal":0.8,"probability":0.08483489619566482},{"department":"봉제","team":6,"goal":0.75,"probability":0.10548050936042125},{"department":"봉제","team":7,"goal":0.75,"probability":0.24719943105063874},{"department":"마감","team":4,"goal":0.75,"probability":0.20452237830449935},{"department":"봉제","team":3,"goal":0.7,"probability":0.06637310466213525},{"department":"봉제","team":9,"goal":0.7,"probability":0.0644078076530282},{"department":"마감","team":7,"goal":0.7,"probability":0.5516138039737412},{"department":"마감","team":10,"goal":0.8,"probability":0.2512344858367026},{"department":"마감","team":8,"goal":0.7,"probability":0.6373390788305352},{"department":"마감","team":9,"goal":0.8,"probability":0.20462491797191618},{"department":"봉제","team":2,"goal":0.6,"probability":0.08875070960888524},{"department":"봉제","team":10,"goal":0.7,"probability":0.08238694396251096},{"department":"마감","team":3,"goal":0.5,"probability":0.21073540938920013},{"department":"봉제","team":8,"goal":0.65,"probability":0.31966632848198434}],"2015-02-19":[{"department":"마감","team":3,"goal":0.5,"probability":0.2666808320760761},{"department":"봉제","team":12,"goal":0.8,"probability":0.12481971814141722},{"department":"봉제","team":1,"goal":0.8,"probability":0.11210398625181357},{"department":"봉제","team":4,"goal":0.8,"probability":0.08548181203621745},{"department":"봉제","team":5,"goal":0.8,"probability":0.1744927710010883},{"department":"마감","team":6,"goal":0.8,"probability":0.37527521154252613},{"department":"봉제","team":6,"goal":0.75,"probability":0.13838239508116787},{"department":"마감","team":10,"goal":0.8,"probability":0.3136587407287723},{"department":"마감","team":2,"goal":0.8,"probability":0.33106666043132543},{"department":"봉제","team":3,"goal":0.7,"probability":0.08828033438661677},{"department":"봉제","team":11,"goal":0.7,"probability":0.2854623889372593},{"department":"봉제","team":8,"goal":0.7,"probability":0.3900349340122435},{"department":"마감","team":4,"goal":0.75,"probability":0.25936039898413804},{"department":"마감","team":8,"goal":0.7,"probability":0.7053286711591318},{"department":"봉제","team":9,"goal":0.7,"probability":0.08572592886376848},{"department":"마감","team":5,"goal":0.75,"probability":0.44193404042906326},{"department":"봉제","team":7,"goal":0.75,"probability":0.3090348905161677},{"department":"마감","team":12,"goal":0.8,"probability":0.3480570206525803},{"department":"봉제","team":2,"goal":0.65,"probability":0.11703166346617419},{"department":"봉제","team":10,"goal":0.7,"probability":0.10896285787982544}],"2015-02-22":[{"department":"마감","team":3,"goal":0.5,"probability":0.24389761492090806},{"department":"마감","team":6,"goal":0.8,"probability":0.3476122737363872},{"department":"마감","team":2,"goal":0.8,"probability":0.30507114499564425},{"department":"마감","team":11,"goal":0.6,"probability":0.5705762318128802},{"department":"봉제","team":12,"goal":0.8,"probability":0.11230007292845212},{"department":"봉제","team":4,"goal":0.8,"probability":0.07656265534530171},{"department":"마감","team":12,"goal":0.8,"probability":0.32136833679496357},{"department":"마감","team":9,"goal":0.8,"probability":0.23711443096169052},{"department":"봉제","team":6,"goal":0.75,"probability":0.12469621373857326},{"department":"마감","team":1,"goal":0.8,"probability":0.29538772657190693},{"department":"봉제","team":8,"goal":0.7,"probability":0.36191429656302876},{"department":"봉제","team":2,"goal":0.7,"probability":0.10512121891295222},{"department":"봉제","team":11,"goal":0.75,"probability":0.26148689943453746},{"department":"봉제","team":9,"goal":0.7,"probability":0.0767834396352707},{"department":"봉제","team":3,"goal":0.7,"probability":0.07909443451479459},{"department":"봉제","team":10,"goal":0.7,"probability":0.0978558504464344},{"department":"봉제","team":7,"goal":0.75,"probability":0.2840347709329337},{"department":"마감","team":10,"goal":0.8,"probability":0.28844071252161196},{"department":"봉제","team":5,"goal":0.8,"probability":0.15788967528599313},{"department":"마감","team":7,"goal":0.7,"probability":0.5977895345834342}],"2015-02-23":[{"department":"마감","team":10,"goal":0.8,"probability":0.20789505317029744},{"department":"마감","team":8,"goal":0.7,"probability":0.5788884879416888},{"department":"마감","team":12,"goal":0.8,"probability":0.23466011322881639},{"department":"마감","team":3,"goal":0.8,"probability":0.1720601133540292},{"department":"봉제","team":12,"goal":0.8,"probability":0.07570755473760402},{"department":"봉제","team":4,"goal":0.8,"probability":0.0509467067208826},{"department":"봉제","team":5,"goal":0.8,"probability":0.10825353736866544},{"department":"봉제","team":7,"goal":0.75,"probability":0.2043660854425999},{"department":"봉제","team":6,"goal":0.75,"probability":0.08444872433903365},{"department":"봉제","team":11,"goal":0.75,"probability":0.18649525411331885},{"department":"봉제","team":2,"goal":0.7,"probability":0.07068164589898221},{"department":"봉제","team":8,"goal":0.7,"probability":0.2685962158630642},{"department":"봉제","team":3,"goal":0.7,"probability":0.05267973910876064},{"department":"봉제","team":9,"goal":0.7,"probability":0.051097709592032546},{"department":"봉제","team":10,"goal":0.7,"probability":0.06562199467877794},{"department":"마감","team":6,"goal":0.8,"probability":0.2564995107367779},{"department":"마감","team":9,"goal":0.8,"probability":0.16752696584883406},{"department":"마감","team":2,"goal":0.8,"probability":0.22132599507516},{"department":"마감","team":7,"goal":0.7,"probability":0.49039416545270753}],"2015-02-24":[{"department":"마감","team":10,"goal":0.7,"probability":0.2087496076863364},{"department":"마감","team":3,"goal":0.8,"probability":0.1725624906708574},{"department":"봉제","team":12,"goal":0.8,"probability":0.07595441275096763},{"department":"봉제","team":5,"goal":0.8,"probability":0.1085940492251912},{"department":"봉제","team":4,"goal":0.8,"probability":0.05111729267178169},{"department":"마감","team":8,"goal":0.7,"probability":0.5797469486088277},{"department":"봉제","team":7,"goal":0.75,"probability":0.20493944050206164},{"department":"봉제","team":6,"goal":0.75,"probability":0.08472147196601665},{"department":"봉제","team":11,"goal":0.75,"probability":0.18703025780572557},{"department":"봉제","team":3,"goal":0.75,"probability":0.052814293080440056},{"department":"마감","team":6,"goal":0.75,"probability":0.25733034841325697},{"department":"마감","team":9,"goal":0.7,"probability":0.1682508328472959},{"department":"봉제","team":2,"goal":0.7,"probability":0.07091337334537605},{"department":"봉제","team":8,"goal":0.7,"probability":0.2692887804460645},{"department":"봉제","team":9,"goal":0.7,"probability":0.05126877383575229},{"department":"마감","team":11,"goal":0.7,"probability":0.46291192224776156},{"department":"봉제","team":10,"goal":0.7,"probability":0.06583830940857024},{"department":"마감","team":2,"goal":0.7,"probability":0.22222026932629893},{"department":"봉제","team":1,"goal":0.6,"probability":0.0680410019532011}],"2015-02-25":[{"department":"봉제","team":9,"goal":0.75,"probability":0.0643578399393471},{"department":"마감","team":5,"goal":0.8,"probability":0.3674630645513542},{"department":"마감","team":3,"goal":0.8,"probability":0.20990878734363416},{"department":"마감","team":12,"goal":0.8,"probability":0.28159561680400086},{"department":"마감","team":10,"goal":0.7,"probability":0.2515467021189303},{"department":"봉제","team":4,"goal":0.8,"probability":0.0642201331024275},{"department":"봉제","team":12,"goal":0.8,"probability":0.09478775255454575},{"department":"봉제","team":7,"goal":0.8,"probability":0.24704509847276815},{"department":"봉제","team":6,"goal":0.75,"probability":0.10548050936042125},{"department":"봉제","team":11,"goal":0.75,"probability":0.22665001977109556},{"department":"봉제","team":3,"goal":0.75,"probability":0.06632172034761911},{"department":"봉제","team":8,"goal":0.7,"probability":0.3194859539715332},{"department":"봉제","team":2,"goal":0.7,"probability":0.08861662960303462},{"department":"봉제","team":10,"goal":0.7,"probability":0.08238694396251096},{"department":"마감","team":7,"goal":0.75,"probability":0.5514086276608164},{"department":"마감","team":8,"goal":0.7,"probability":0.6373390788305352},{"department":"봉제","team":5,"goal":0.8,"probability":0.13434393541900336},{"department":"봉제","team":1,"goal":0.65,"probability":0.0850283000968672},{"department":"마감","team":2,"goal":0.7,"probability":0.2668476900884858},{"department":"마감","team":6,"goal":0.75,"probability":0.30623259491676963},{"department":"마감","team":9,"goal":0.7,"probability":0.20489506149415512}],"2015-02-26":[{"department":"마감","team":3,"goal":0.8,"probability":0.2657086391498754},{"department":"마감","team":5,"goal":0.8,"probability":0.44172946977358957},{"department":"봉제","team":7,"goal":0.8,"probability":0.30885779151576553},{"department":"봉제","team":11,"goal":0.8,"probability":0.2851241133705652},{"department":"봉제","team":12,"goal":0.8,"probability":0.12481971814141722},{"department":"마감","team":1,"goal":0.5,"probability":0.3220248293955358},{"department":"봉제","team":6,"goal":0.75,"probability":0.13838239508116787},{"department":"봉제","team":3,"goal":0.75,"probability":0.08821359253333623},{"department":"봉제","team":9,"goal":0.75,"probability":0.0856609367513701},{"department":"봉제","team":8,"goal":0.75,"probability":0.38983760537186674},{"department":"봉제","team":10,"goal":0.7,"probability":0.10896285787982544},{"department":"봉제","team":2,"goal":0.7,"probability":0.11694597313285236},{"department":"마감","team":12,"goal":0.8,"probability":0.3480570206525803},{"department":"마감","team":2,"goal":0.7,"probability":0.33143417216683857},{"department":"봉제","team":4,"goal":0.8,"probability":0.08548181203621745},{"department":"봉제","team":5,"goal":0.35,"probability":0.17557076604396618},{"department":"마감","team":10,"goal":0.7,"probability":0.31401599955736437},{"department":"마감","team":9,"goal":0.75,"probability":0.25964088672034924},{"department":"봉제","team":1,"goal":0.35,"probability":0.11284924044020755},{"department":"마감","team":8,"goal":0.75,"probability":0.705156236460276},{"department":"마감","team":6,"goal":0.75,"probability":0.3754697049203014}],"2015-02-28":[{"department":"마감","team":3,"goal":0.8,"probability":0.1653542891718954},{"department":"마감","team":5,"goal":0.8,"probability":0.3022603185904099},{"department":"봉제","team":11,"goal":0.8,"probability":0.1792266504449759},{"department":"봉제","team":12,"goal":0.8,"probability":0.07242844134458985},{"department":"봉제","team":7,"goal":0.8,"probability":0.19656927056479617},{"department":"마감","team":1,"goal":0.5,"probability":0.2063787207097908},{"department":"봉제","team":3,"goal":0.75,"probability":0.050304057936676395},{"department":"봉제","team":6,"goal":0.75,"probability":0.08082411246585232},{"department":"봉제","team":8,"goal":0.75,"probability":0.2591470854821975},{"department":"봉제","team":9,"goal":0.75,"probability":0.04878969826004871},{"department":"봉제","team":10,"goal":0.7,"probability":0.06275005945084357},{"department":"봉제","team":2,"goal":0.7,"probability":0.06760429720228148},{"department":"마감","team":12,"goal":0.8,"probability":0.22618103904436457},{"department":"마감","team":2,"goal":0.7,"probability":0.21347293566118458},{"department":"봉제","team":5,"goal":0.5,"probability":0.10418655657445958},{"department":"봉제","team":1,"goal":0.5,"probability":0.06495729706137664},{"department":"봉제","team":4,"goal":0.5,"probability":0.04891459264839712},{"department":"마감","team":10,"goal":0.7,"probability":0.2003959047042439},{"department":"마감","team":9,"goal":0.75,"probability":0.16107552767392835},{"department":"마감","team":8,"goal":0.75,"probability":0.5669854628875535},{"department":"마감","team":6,"goal":0.75,"probability":0.2476410020821788}]},"count":443,"missteps":150,"evaluation":[{"budget":165,"captured":74,"missed":76,"recall":49.33,"falseAlarms":91,"margin":0,"linearCaptured":51,"linearRecall":34},{"budget":190,"captured":81,"missed":69,"recall":54,"falseAlarms":109,"margin":1,"linearCaptured":62,"linearRecall":41.333333333333336},{"budget":231,"captured":96,"missed":54,"recall":64,"falseAlarms":135,"margin":2,"linearCaptured":72,"linearRecall":48},{"budget":273,"captured":114,"missed":36,"recall":76,"falseAlarms":159,"margin":3,"linearCaptured":88,"linearRecall":58.666666666666664}]},"03":{"samples":{"2015-03-01":[{"department":"마감","team":3,"goal":0.8,"probability":0.24447335807565304},{"department":"마감","team":8,"goal":0.75,"probability":0.6466936510498716},{"department":"봉제","team":12,"goal":0.8,"probability":0.1362630838253919},{"department":"봉제","team":8,"goal":0.75,"probability":0.3781173858256223},{"department":"봉제","team":6,"goal":0.75,"probability":0.2641607955591434},{"department":"봉제","team":3,"goal":0.75,"probability":0.09590582647407873},{"department":"봉제","team":9,"goal":0.75,"probability":0.27934580467751813},{"department":"봉제","team":5,"goal":0.6,"probability":0.23098247628994645},{"department":"봉제","team":10,"goal":0.7,"probability":0.19840099744128295},{"department":"봉제","team":1,"goal":0.6,"probability":0.13650204294348328},{"department":"봉제","team":2,"goal":0.7,"probability":0.1685535193969199},{"department":"봉제","team":11,"goal":0.8,"probability":0.253804971954936},{"department":"마감","team":4,"goal":0.6,"probability":0.34194272175276413},{"department":"마감","team":10,"goal":0.7,"probability":0.42696752412175154},{"department":"봉제","team":4,"goal":0.6,"probability":0.14720003605523915},{"department":"마감","team":2,"goal":0.7,"probability":0.37899178440455544},{"department":"봉제","team":7,"goal":0.8,"probability":0.35064618041025136},{"department":"마감","team":1,"goal":0.6,"probability":0.32244282111319617},{"department":"마감","team":9,"goal":0.75,"probability":0.5385172562861973},{"department":"마감","team":7,"goal":0.8,"probability":0.6191362739418821}],"2015-03-02":[{"department":"마감","team":2,"goal":0.7,"probability":0.2999143988151314},{"department":"마감","team":3,"goal":0.8,"probability":0.18509769898973205},{"department":"마감","team":4,"goal":0.65,"probability":0.26985660754586455},{"department":"봉제","team":1,"goal":0.65,"probability":0.10107348852975406},{"department":"봉제","team":12,"goal":0.8,"probability":0.09970052592472291},{"department":"마감","team":9,"goal":0.75,"probability":0.45028955242074237},{"department":"봉제","team":11,"goal":0.8,"probability":0.19274110152937565},{"department":"봉제","team":3,"goal":0.8,"probability":0.07015777624491827},{"department":"봉제","team":7,"goal":0.8,"probability":0.274865394451},{"department":"마감","team":8,"goal":0.75,"probability":0.5623392950591073},{"department":"봉제","team":6,"goal":0.75,"probability":0.20127744500313205},{"department":"봉제","team":8,"goal":0.75,"probability":0.29913456297294994},{"department":"봉제","team":9,"goal":0.75,"probability":0.2138984385239243},{"department":"봉제","team":4,"goal":0.65,"probability":0.10934646975113696},{"department":"봉제","team":5,"goal":0.65,"probability":0.17603091415200214},{"department":"봉제","team":10,"goal":0.7,"probability":0.14802273083241463},{"department":"마감","team":10,"goal":0.7,"probability":0.34341553195923064},{"department":"마감","team":12,"goal":0.8,"probability":0.2500261777661946},{"department":"마감","team":1,"goal":0.65,"probability":0.25288777426256687},{"department":"마감","team":7,"goal":0.8,"probability":0.5329541658227125}],"2015-03-03":[{"department":"마감","team":7,"goal":0.8,"probability":0.5183962020522376},{"department":"마감","team":3,"goal":0.8,"probability":0.17645178481433962},{"department":"봉제","team":11,"goal":0.8,"probability":0.18381869827324274},{"department":"봉제","team":1,"goal":0.7,"probability":0.09703875893528126},{"department":"봉제","team":12,"goal":0.8,"probability":0.0945805473918343},{"department":"봉제","team":3,"goal":0.8,"probability":0.06644295822101566},{"department":"봉제","team":7,"goal":0.8,"probability":0.2633816513587967},{"department":"봉제","team":4,"goal":0.7,"probability":0.1050200751337696},{"department":"봉제","team":8,"goal":0.75,"probability":0.28703823069191087},{"department":"봉제","team":9,"goal":0.75,"probability":0.20424441889807984},{"department":"봉제","team":6,"goal":0.75,"probability":0.19205388928755146},{"department":"마감","team":8,"goal":0.75,"probability":0.5479203234878615},{"department":"봉제","team":5,"goal":0.7,"probability":0.16956840939810855},{"department":"봉제","team":10,"goal":0.7,"probability":0.14080935062328626},{"department":"마감","team":12,"goal":0.8,"probability":0.23923782187259007},{"department":"마감","team":2,"goal":0.4,"probability":0.27187287482892614},{"department":"마감","team":1,"goal":0.7,"probability":0.24444073645410536},{"department":"마감","team":4,"goal":0.7,"probability":0.2610408105702936},{"department":"마감","team":10,"goal":0.7,"probability":0.3303726370422113},{"department":"마감","team":5,"goal":0.7,"probability":0.38069360059174134},{"department":"마감","team":6,"goal":0.75,"probability":0.4171131567548126},{"department":"봉제","team":2,"goal":0.4,"probability":0.11034470837387364}],"2015-03-04":[{"department":"마감","team":3,"goal":0.8,"probability":0.18266519862434769},{"department":"마감","team":8,"goal":0.8,"probability":0.5615921641411471},{"department":"마감","team":12,"goal":0.8,"probability":0.24699903490261832},{"department":"마감","team":9,"goal":0.75,"probability":0.44628057571886354},{"department":"마감","team":1,"goal":0.7,"probability":0.25231475844397827},{"department":"마감","team":4,"goal":0.7,"probability":0.26925899941079146},{"department":"봉제","team":11,"goal":0.8,"probability":0.19023160231778807},{"department":"봉제","team":12,"goal":0.8,"probability":0.09825497596211877},{"department":"봉제","team":3,"goal":0.8,"probability":0.06910768469635392},{"department":"봉제","team":7,"goal":0.8,"probability":0.27164644458143794},{"department":"봉제","team":4,"goal":0.7,"probability":0.10905122820653752},{"department":"봉제","team":1,"goal":0.7,"probability":0.10079805648814258},{"department":"봉제","team":9,"goal":0.75,"probability":0.21118553478987165},{"department":"봉제","team":5,"goal":0.7,"probability":0.17559111784789558},{"department":"봉제","team":10,"goal":0.7,"probability":0.1459901717245972},{"department":"마감","team":7,"goal":0.8,"probability":0.5289173505786272},{"department":"마감","team":5,"goal":0.7,"probability":0.39068715863108455},{"department":"마감","team":2,"goal":0.5,"probability":0.2856487332801774},{"department":"봉제","team":8,"goal":0.8,"probability":0.29849862451201314},{"department":"봉제","team":2,"goal":0.5,"probability":0.11725391663385377},{"department":"봉제","team":6,"goal":0.75,"probability":0.19868415704559367}],"2015-03-05":[{"department":"마감","team":8,"goal":0.8,"probability":0.6873462347215011},{"department":"마감","team":2,"goal":0.6,"probability":0.4133465362855098},{"department":"마감","team":11,"goal":0.8,"probability":0.5482724979167444},{"department":"마감","team":12,"goal":0.8,"probability":0.3601837698150792},{"department":"마감","team":1,"goal":0.7,"probability":0.36674897587449656},{"department":"마감","team":4,"goal":0.7,"probability":0.3873963339969052},{"department":"마감","team":3,"goal":0.8,"probability":0.27722302330452003},{"department":"봉제","team":11,"goal":0.8,"probability":0.2873292973954147},{"department":"봉제","team":3,"goal":0.8,"probability":0.11300951755505942},{"department":"봉제","team":12,"goal":0.8,"probability":0.1575395143835742},{"department":"봉제","team":1,"goal":0.7,"probability":0.1613424806160335},{"department":"봉제","team":9,"goal":0.75,"probability":0.31482041121187304},{"department":"봉제","team":4,"goal":0.7,"probability":0.17359589678921175},{"department":"봉제","team":5,"goal":0.7,"probability":0.2676863264541168},{"department":"봉제","team":10,"goal":0.7,"probability":0.2268317830831988},{"department":"봉제","team":2,"goal":0.6,"probability":0.18965832618703846},{"department":"마감","team":9,"goal":0.75,"probability":0.5803974568599612},{"department":"봉제","team":7,"goal":0.8,"probability":0.3902718295582618},{"department":"봉제","team":6,"goal":0.35,"probability":0.276914757713874}],"2015-03-07":[{"department":"마감","team":12,"goal":0.8,"probability":0.2235802558086877},{"department":"봉제","team":12,"goal":0.8,"probability":0.08730399239424001},{"department":"봉제","team":1,"goal":0.7,"probability":0.08959179520366549},{"department":"마감","team":7,"goal":0.8,"probability":0.49638952829604505},{"department":"마감","team":5,"goal":0.35,"probability":0.3391946277698062},{"department":"봉제","team":4,"goal":0.7,"probability":0.09702642366630068},{"department":"봉제","team":3,"goal":0.8,"probability":0.06118488200542049},{"department":"봉제","team":11,"goal":0.8,"probability":0.1709730454676597},{"department":"마감","team":6,"goal":0.5,"probability":0.380231202112255},{"department":"봉제","team":9,"goal":0.75,"probability":0.19030418911290337},{"department":"봉제","team":10,"goal":0.7,"probability":0.1304887603231387},{"department":"마감","team":1,"goal":0.7,"probability":0.22854494879660192},{"department":"마감","team":4,"goal":0.7,"probability":0.2444147357318669},{"department":"마감","team":11,"goal":0.8,"probability":0.383040435268983},{"department":"봉제","team":2,"goal":0.65,"probability":0.10818521379537833},{"department":"마감","team":8,"goal":0.8,"probability":0.5293127298375748},{"department":"마감","team":2,"goal":0.65,"probability":0.2675027097721156},{"department":"봉제","team":6,"goal":0.5,"probability":0.1692923488984334},{"department":"봉제","team":5,"goal":0.7,"probability":0.15752639641875804}],"2015-03-08":[{"department":"마감","team":3,"goal":0.8,"probability":0.24447335807565304},{"department":"마감","team":12,"goal":0.8,"probability":0.3219997376435205},{"department":"마감","team":9,"goal":0.75,"probability":0.5385172562861973},{"department":"마감","team":1,"goal":0.75,"probability":0.33113738214781213},{"department":"마감","team":4,"goal":0.75,"probability":0.35089078739117113},{"department":"마감","team":2,"goal":0.7,"probability":0.37899178440455544},{"department":"마감","team":5,"goal":0.5,"probability":0.468283491745385},{"department":"봉제","team":4,"goal":0.75,"probability":0.15223091095247931},{"department":"봉제","team":1,"goal":0.75,"probability":0.141227840699726},{"department":"봉제","team":3,"goal":0.8,"probability":0.09705423601703533},{"department":"봉제","team":12,"goal":0.8,"probability":0.1362630838253919},{"department":"봉제","team":11,"goal":0.8,"probability":0.253804971954936},{"department":"마감","team":11,"goal":0.8,"probability":0.5059154673641343},{"department":"봉제","team":9,"goal":0.75,"probability":0.27934580467751813},{"department":"봉제","team":10,"goal":0.7,"probability":0.19840099744128295},{"department":"봉제","team":2,"goal":0.7,"probability":0.1685535193969199},{"department":"봉제","team":6,"goal":0.6,"probability":0.2565502908667367},{"department":"봉제","team":8,"goal":0.6,"probability":0.3688695679854708},{"department":"봉제","team":5,"goal":0.5,"probability":0.22633540810902011},{"department":"마감","team":8,"goal":0.6,"probability":0.6376119765557983},{"department":"마감","team":10,"goal":0.7,"probability":0.42696752412175154},{"department":"마감","team":6,"goal":0.6,"probability":0.5095257008741009}],"2015-03-09":[{"department":"마감","team":11,"goal":0.8,"probability":0.41818885600041006},{"department":"마감","team":12,"goal":0.8,"probability":0.2500261777661946},{"department":"마감","team":5,"goal":0.6,"probability":0.3882762269349177},{"department":"봉제","team":4,"goal":0.75,"probability":0.11193908356732661},{"department":"봉제","team":1,"goal":0.75,"probability":0.1034927420013732},{"department":"마감","team":9,"goal":0.75,"probability":0.45028955242074237},{"department":"봉제","team":3,"goal":0.8,"probability":0.07015777624491827},{"department":"봉제","team":12,"goal":0.8,"probability":0.09970052592472291},{"department":"봉제","team":11,"goal":0.8,"probability":0.19274110152937565},{"department":"마감","team":3,"goal":0.8,"probability":0.18509769898973205},{"department":"마감","team":4,"goal":0.75,"probability":0.2750795317841863},{"department":"마감","team":1,"goal":0.75,"probability":0.25789828018324334},{"department":"봉제","team":9,"goal":0.75,"probability":0.2138984385239243},{"department":"봉제","team":2,"goal":0.7,"probability":0.12457632984711403},{"department":"봉제","team":10,"goal":0.7,"probability":0.14802273083241463},{"department":"마감","team":2,"goal":0.7,"probability":0.2999143988151314},{"department":"봉제","team":6,"goal":0.65,"probability":0.19707485074906272},{"department":"봉제","team":8,"goal":0.65,"probability":0.2936399129260515},{"department":"봉제","team":5,"goal":0.6,"probability":0.17412821466687822},{"department":"봉제","team":7,"goal":0.5,"probability":0.2593938596541752},{"department":"마감","team":10,"goal":0.7,"probability":0.34341553195923064},{"department":"마감","team":8,"goal":0.65,"probability":0.5558442675600238}],"2015-03-10":[{"department":"마감","team":12,"goal":0.8,"probability":0.23923782187259007},{"department":"마감","team":5,"goal":0.6,"probability":0.3745013396285619},{"department":"봉제","team":1,"goal":0.75,"probability":0.09819926110266271},{"department":"마감","team":3,"goal":0.8,"probability":0.17645178481433962},{"department":"마감","team":4,"goal":0.75,"probability":0.26359009425552016},{"department":"마감","team":1,"goal":0.75,"probability":0.24688206768915677},{"department":"봉제","team":4,"goal":0.75,"probability":0.10626479415448165},{"department":"마감","team":9,"goal":0.75,"probability":0.4358822556815064},{"department":"봉제","team":12,"goal":0.8,"probability":0.0945805473918343},{"department":"봉제","team":3,"goal":0.8,"probability":0.06644295822101566},{"department":"봉제","team":11,"goal":0.8,"probability":0.18381869827324274},{"department":"마감","team":11,"goal":0.8,"probability":0.40405370509295474},{"department":"봉제","team":10,"goal":0.75,"probability":0.14241075480112664},{"department":"봉제","team":9,"goal":0.75,"probability":0.20424441889807984},{"department":"마감","team":2,"goal":0.7,"probability":0.28779948099922864},{"department":"봉제","team":8,"goal":0.7,"probability":0.28434973585196943},{"department":"봉제","team":6,"goal":0.7,"probability":0.1900179391669369},{"department":"봉제","team":2,"goal":0.7,"probability":0.11834681561598673},{"department":"봉제","team":5,"goal":0.65,"probability":0.16772134375285833},{"department":"봉제","team":7,"goal":0.6,"probability":0.25328602520011634},{"department":"마감","team":8,"goal":0.65,"probability":0.5413858263416333},{"department":"마감","team":7,"goal":0.5,"probability":0.4986431225224109},{"department":"마감","team":10,"goal":0.7,"probability":0.3303726370422113}],"2015-03-11":[{"department":"마감","team":12,"goal":0.8,"probability":0.24699903490261832},{"department":"마감","team":11,"goal":0.8,"probability":0.41425030540067104},{"department":"마감","team":2,"goal":0.75,"probability":0.2992775104108771},{"department":"마감","team":4,"goal":0.75,"probability":0.27185901433272885},{"department":"마감","team":1,"goal":0.75,"probability":0.25480820952036454},{"department":"봉제","team":12,"goal":0.8,"probability":0.09825497596211877},{"department":"봉제","team":3,"goal":0.8,"probability":0.06910768469635392},{"department":"봉제","team":11,"goal":0.8,"probability":0.19023160231778807},{"department":"마감","team":3,"goal":0.8,"probability":0.18266519862434769},{"department":"마감","team":5,"goal":0.7,"probability":0.39068715863108455},{"department":"봉제","team":10,"goal":0.75,"probability":0.14764037188954798},{"department":"봉제","team":9,"goal":0.75,"probability":0.21118553478987165},{"department":"봉제","team":2,"goal":0.75,"probability":0.12424570325738014},{"department":"봉제","team":1,"goal":0.75,"probability":0.10199843824353699},{"department":"봉제","team":4,"goal":0.75,"probability":0.11033783493532946},{"department":"봉제","team":5,"goal":0.7,"probability":0.17559111784789558},{"department":"봉제","team":8,"goal":0.7,"probability":0.293010772123319},{"department":"봉제","team":6,"goal":0.7,"probability":0.19659502263207448},{"department":"봉제","team":7,"goal":0.65,"probability":0.2638976215143875},{"department":"마감","team":10,"goal":0.75,"probability":0.34273149002259296},{"department":"마감","team":8,"goal":0.7,"probability":0.5550948211889075},{"department":"마감","team":7,"goal":0.65,"probability":0.5190597217287305},{"department":"마감","team":9,"goal":0.75,"probability":0.44628057571886354},{"department":"마감","team":6,"goal":0.7,"probability":0.424181958266416}]},"count":212,"missteps":53,"evaluation":[{"budget":92,"captured":36,"missed":17,"recall":67.92,"falseAlarms":56,"margin":0,"linearCaptured":22,"linearRecall":41.509433962264154},{"budget":106,"captured":40,"missed":13,"recall":75.47,"falseAlarms":66,"margin":1,"linearCaptured":28,"linearRecall":52.83018867924528},{"budget":114,"captured":43,"missed":10,"recall":81.13,"falseAlarms":71,"margin":2,"linearCaptured":31,"linearRecall":58.490566037735846},{"budget":128,"captured":45,"missed":8,"recall":84.91,"falseAlarms":83,"margin":3,"linearCaptured":36,"linearRecall":67.9245283018868}]}}}</script>
+
+<script>
+"use strict";
+
+const source = JSON.parse(document.getElementById("guide-data").textContent);
+const {model, months} = source;
+const monthNotes = {
+  "02": "2월 검증 · 1월 작업 542건으로 학습한 모델의 날짜별 미달 위험 순위입니다.",
+  "03": "3월 평가 · 1~2월 작업 985건으로 학습한 모델의 3월 1~11일 미달 위험 순위입니다."
+};
+const byId = id => document.getElementById(id);
+const text = (id, value) => { byId(id).textContent = value; };
+const quantity = value => value + "건";
+const probability = value => (value * 100).toFixed(2) + "%";
+const target = value => Number((value * 100).toFixed(4)) + "%";
+const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const workByDate = new Map();
+const sampleDate = byId("sample-date");
+const newDate = byId("live-date");
+const budget = byId("budget");
+const team = byId("team");
+let mode = "sample";
+let month = "03";
+let margin = 0;
+let selectedKey = null;
+
+function addOption(select, value, label) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = label;
+  select.append(option);
+}
+
+function keyFor(row) {
+  return row.department + ":" + row.team;
+}
+
+function score(date, row) {
+  const day = weekdays[new Date(date + "T00:00:00Z").getUTCDay()];
+  if (!day || day === "Friday") return null;
+  const logOdds = model.intercept + (model.day[day] ?? 0)
+    + (model.department[row.department] ?? 0) + (model.team[row.team] ?? 0)
+    + model.goal * row.goal;
+  return 1 / (1 + Math.exp(-logOdds));
+}
+
+function activeRows() {
+  const records = mode === "sample" ? months[month].samples[sampleDate.value] : workByDate.get(newDate.value);
+  return [...(records ?? [])].sort((first, second) => second.probability - first.probability);
+}
+
+function setMonth(next) {
+  month = next;
+  margin = 0;
+  selectedKey = null;
+  sampleDate.replaceChildren();
+  for (const date of Object.keys(months[month].samples).sort()) addOption(sampleDate, date, date);
+  for (const button of document.querySelectorAll("[data-month]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.month === month));
+  }
+  render();
+}
+
+function showGuide(row, rank, limit) {
+  const list = byId("checks");
+  list.replaceChildren();
+  byId("evidence").hidden = true;
+  byId("guide-scope").hidden = !row;
+  if (!row) {
+    text("selection", "작업 선택");
+    text("selection-summary", "목록에 작업이 들어오면 여기서 확인 항목을 볼 수 있습니다.");
+    return;
+  }
+
+  text("selection", row.department + " " + row.team + "번 팀");
+  text("selection-summary", "모델 예측 " + rank + "순위 · " + (rank <= limit ? "우선 점검" : "우선순위 밖")
+    + " · 목표 " + target(row.goal));
+
+  const items = row.department === "마감"
+    ? ["배치 인원과 당일 처리 예정 물량 확인", "다림질·검수·포장 단계의 대기 여부 확인", "최근 잔업이 길었던 날의 사유와 작업 배정 확인"]
+    : ["작업 일지에서 최근 설비 이상과 작업 중단 기록 확인", "앞 공정의 대기나 당일 자재 투입 지연 여부 확인", "표준 작업 시간이 긴 품목의 배정 확인"];
+  for (const item of items) {
+    const entry = document.createElement("li");
+    entry.textContent = item;
+    list.append(entry);
+  }
+  const highlightedFinishing = row.department === "마감" && row.team === 6;
+  const highlightedSewing = row.department === "봉제" && [5,7,8,10].includes(row.team);
+
+  const examined = highlightedFinishing || highlightedSewing;
+  const analyzedTeams = row.department === "마감" ? "마감 6번 팀" : "봉제 5·7·8·10번 팀";
+  text("guide-label", examined ? "코랩 사후 분석 대상" : "부서 공통 참고");
+  byId("guide-label").dataset.source = examined ? "analysis" : "department";
+  text("guide-context", examined
+    ? "코랩에서 분석한 " + analyzedTeams + "의 과거 작업을 바탕으로 제안한 항목입니다."
+    : "코랩의 " + analyzedTeams + " 사례를 참고해 이 부서의 공통 점검 항목으로 표시합니다.");
+
+  let evidence = "";
+  if (highlightedFinishing) {
+    evidence = "과거 마감 6번 팀의 목표 80% 작업은 같은 월·목표의 타팀보다 미달률이 1월 30.75%p, 2월 35.00%p 높았습니다.";
+  } else if (highlightedSewing) {
+    evidence = "과거 봉제 5·7·8·10번 팀을 합산한 목표 70% 작업은 같은 월·목표의 타팀보다 미달률이 1월 31.64%p, 2월 29.55%p 높았습니다.";
+    if (row.team === 8) evidence += " 8번 팀의 2월 목표 70% 작업에서는 달성 8건 중 1건과 미달 5건 중 2건에 작업 중단이 기록됐습니다.";
+  }
+  text("evidence", evidence);
+  byId("evidence").hidden = !evidence;
+}
+
+function cell(row, value) {
+  const element = document.createElement("td");
+  element.textContent = value;
+  row.append(element);
+  return element;
+}
+
+function showEvaluation() {
+  const historical = mode === "sample";
+  byId("validation").hidden = !historical;
+  byId("validation-jump").hidden = !historical;
+  if (!historical) return;
+
+  const info = months[month];
+  const period = month === "02" ? "2월" : "3월 1~11일";
+  text("validation-title", period + " 경고 수준별 미달 탐지율");
+  text("validation-note", "전체 " + quantity(info.count) + " 중 실제 미달 " + quantity(info.missteps)
+    + "을 기준으로 계산한 기간 전체 탐지율입니다. 화면의 일별 점검 건수와는 별개입니다.");
+  for (const button of document.querySelectorAll("[data-margin]")) {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.margin) === margin));
+  }
+  const selected = info.evaluation[margin];
+  text("comparison-scope", "동일하게 " + quantity(selected.budget) + " 점검 · 실제 미달 " + quantity(info.missteps));
+  text("linear-recall", selected.linearRecall.toFixed(2) + "%");
+  text("logistic-recall", selected.recall.toFixed(2) + "%");
+  text("linear-detail", "포착 " + quantity(selected.linearCaptured)
+    + " · 오경보 " + quantity(selected.budget - selected.linearCaptured));
+  text("logistic-detail", "포착 " + quantity(selected.captured)
+    + " · 오경보 " + quantity(selected.falseAlarms));
+
+  const base = info.evaluation[0];
+  byId("margin-change").hidden = margin === 0;
+  text("margin-change", "로지스틱 회귀 0%p 대비 점검 " + quantity(selected.budget - base.budget)
+    + " 증가 · 포착 " + quantity(selected.captured - base.captured)
+    + " 증가 · 오경보 " + quantity(selected.falseAlarms - base.falseAlarms) + " 증가");
+  byId("linear-bar").style.width = selected.linearRecall + "%";
+  byId("logistic-bar").style.width = selected.recall + "%";
+
+  const results = byId("validation-results");
+  results.replaceChildren();
+  for (const entry of info.evaluation) {
+    const row = document.createElement("tr");
+    if (entry.margin === margin) row.classList.add("chosen-margin");
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    heading.textContent = (entry.margin ? "+" : "") + entry.margin + "%p";
+    row.append(heading);
+    cell(row, quantity(entry.budget));
+    cell(row, entry.linearRecall.toFixed(2) + "%");
+    cell(row, entry.recall.toFixed(2) + "%");
+    cell(row, quantity(entry.captured));
+    cell(row, quantity(entry.missed));
+    cell(row, quantity(entry.falseAlarms));
+    results.append(row);
+  }
+}
+
+function render(focusSelection = false) {
+  const rows = activeRows();
+  const requested = Math.max(0, Math.floor(Number(budget.value) || 0));
+  const limit = Math.min(rows.length, requested);
+  const table = byId("queue");
+  table.replaceChildren();
+  text("total", quantity(rows.length));
+  text("period-note", mode === "sample" ? monthNotes[month]
+    : "새 작업 · 2015년 1~2월 작업으로 학습한 모델을 사용합니다.");
+  text("assigned", quantity(limit));
+  text("remaining", quantity(rows.length - limit));
+  text("queue-note", requested > rows.length && rows.length
+    ? "입력한 점검 가능 건수가 당일 작업보다 많아 전체를 우선 점검으로 표시합니다."
+    : "예측 미달 확률이 같으면 기록·입력 순서를 사용합니다.");
+  showEvaluation();
+
+  if (!rows.length) {
+    const message = cell(document.createElement("tr"), "등록된 작업이 없습니다.");
+    message.colSpan = 5;
+    table.append(message.parentElement);
+    showGuide(null);
+    return;
+  }
+
+  const current = rows.find(row => keyFor(row) === selectedKey) ?? rows[0];
+  selectedKey = keyFor(current);
+  let activeButton;
+  rows.forEach((row, index) => {
+    const tr = document.createElement("tr");
+    const rank = index + 1;
+    if (rank <= limit) tr.classList.add("priority");
+    if (row === current) tr.classList.add("active");
+    cell(tr, rank);
+    cell(tr, row.department + " " + row.team + "번 팀");
+    cell(tr, target(row.goal));
+    const value = cell(tr, "");
+    const scoreLabel = document.createElement("div");
+    scoreLabel.className = "score";
+    const track = document.createElement("span");
+    track.className = "track";
+    track.setAttribute("aria-hidden", "true");
+    const fill = document.createElement("div");
+    fill.className = "fill";
+    fill.style.width = probability(row.probability);
+    track.append(fill);
+    scoreLabel.append(track, probability(row.probability));
+    value.append(scoreLabel);
+
+    const actions = cell(tr, "");
+    const detail = document.createElement("button");
+    detail.type = "button";
+    detail.className = "row-button";
+    detail.textContent = "확인";
+    detail.setAttribute("aria-label", row.department + " " + row.team + "번 팀 점검 항목 확인");
+    detail.setAttribute("aria-pressed", String(row === current));
+    if (row === current) activeButton = detail;
+    detail.addEventListener("click", () => {
+      selectedKey = keyFor(row);
+      render(true);
+    });
+    actions.append(detail);
+    if (mode === "live") {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "remove";
+      remove.textContent = "삭제";
+      remove.setAttribute("aria-label", row.department + " " + row.team + "번 팀 작업 삭제");
+      remove.addEventListener("click", () => {
+        const date = newDate.value;
+        workByDate.set(date, workByDate.get(date).filter(work => keyFor(work) !== keyFor(row)));
+        setNotice(row.department + " " + row.team + "번 팀 작업을 삭제했습니다.");
+        render();
+        byId("goal").focus();
+      });
+      actions.append(remove);
+    }
+    table.append(tr);
+  });
+  showGuide(current, rows.indexOf(current) + 1, limit);
+  if (focusSelection) activeButton?.focus();
+}
+
+function setNotice(message, error = false) {
+  text("notice", message);
+  byId("notice").classList.toggle("error", error);
+}
+
+function setMode(next) {
+  mode = next;
+  selectedKey = null;
+  byId("sample-mode").setAttribute("aria-pressed", String(mode === "sample"));
+  byId("live-mode").setAttribute("aria-pressed", String(mode === "live"));
+  byId("sample-label").hidden = mode === "live";
+  byId("month-control").hidden = mode === "live";
+  byId("live-label").hidden = mode === "sample";
+  byId("manual").hidden = mode === "sample";
+  render();
+}
+
+for (const button of document.querySelectorAll("[data-month]")) {
+  button.addEventListener("click", () => setMonth(button.dataset.month));
+}
+for (const button of document.querySelectorAll("[data-margin]")) {
+  button.addEventListener("click", () => {
+    margin = Number(button.dataset.margin);
+    showEvaluation();
+  });
+}
+for (let number = 1; number <= 12; number++) addOption(team, String(number), number + "번 팀");
+const today = new Date();
+newDate.value = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+  .map((part, index) => String(part).padStart(index ? 2 : 4, "0")).join("-");
+
+byId("sample-mode").addEventListener("click", () => setMode("sample"));
+byId("live-mode").addEventListener("click", () => setMode("live"));
+sampleDate.addEventListener("change", () => { selectedKey = null; render(); });
+newDate.addEventListener("change", () => { selectedKey = null; setNotice("선택한 날짜의 작업을 표시합니다."); render(); });
+budget.addEventListener("input", () => render());
+budget.addEventListener("change", () => {
+  budget.value = String(Math.max(0, Math.floor(Number(budget.value) || 0)));
+  render();
+});
+byId("work-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const date = newDate.value;
+  const goalInput = byId("goal");
+  const goal = goalInput.valueAsNumber;
+  if (!date || !Number.isFinite(goal) || goal < 0 || goal > 100) {
+    setNotice("작업 예정일과 0~100 사이의 목표 생산성을 입력하세요.", true);
+    return;
+  }
+  const work = {department: byId("department").value, team: Number(team.value), goal: goal / 100};
+  work.probability = score(date, work);
+  if (work.probability === null) {
+    setNotice("금요일 기록은 학습 데이터에 없어 이 화면에서 순위를 계산할 수 없습니다.", true);
+    return;
+  }
+  const existing = workByDate.get(date) ?? [];
+  if (existing.some(row => keyFor(row) === keyFor(work))) {
+    setNotice("같은 날짜·부서·팀의 작업이 이미 있습니다. 변경하려면 기존 작업을 삭제하고 다시 추가하세요.", true);
+    return;
+  }
+  workByDate.set(date, [...existing, work]);
+  goalInput.value = "";
+  setNotice(work.department + " " + work.team + "번 팀 작업을 추가했습니다.");
+  selectedKey = keyFor(work);
+  render();
+  goalInput.focus();
+});
+
+setMonth(month);
+</script>
+</body>
+</html>
